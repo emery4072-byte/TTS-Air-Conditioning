@@ -1,10 +1,34 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { Phone, Mail, MapPin, Menu, X, Wind } from 'lucide-react';
-import React, { useState } from 'react';
+import { Phone, Mail, MapPin, Menu, X, Wind, Clock } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
 
 export default function Layout() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isOpenStatus, setIsOpenStatus] = useState(false);
   const location = useLocation();
+
+  useEffect(() => {
+    const checkOpenStatus = () => {
+      const now = new Date();
+      // Guyana is UTC-4
+      const guyanaTime = new Date(now.toLocaleString('en-US', { timeZone: 'America/Guyana' }));
+      
+      const hours = guyanaTime.getHours();
+      const minutes = guyanaTime.getMinutes();
+      const currentTime = hours + (minutes / 60);
+
+      // Open from 8:00 AM to 4:30 PM (16.5)
+      if (currentTime >= 8 && currentTime < 16.5) {
+        setIsOpenStatus(true);
+      } else {
+        setIsOpenStatus(false);
+      }
+    };
+
+    checkOpenStatus();
+    const interval = setInterval(checkOpenStatus, 60000);
+    return () => clearInterval(interval);
+  }, []);
 
   const navigation = [
     { name: 'Home', href: '#home' },
@@ -12,6 +36,7 @@ export default function Layout() {
     { name: 'Products', href: '#products' },
     { name: 'Gallery', href: '#gallery' },
     { name: 'About Us', href: '#about' },
+    { name: 'FAQ', href: '#faq' },
   ];
 
   const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -33,6 +58,30 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen flex flex-col font-sans bg-slate-50 text-slate-800">
+      {/* Top Bar - Contact & Hours */}
+      <div className="bg-[#194b88] text-white text-xs sm:text-sm font-medium py-2 px-4 sm:px-8 flex flex-col sm:flex-row justify-between items-center gap-2">
+        <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-1.5">
+            <Clock size={14} className={isOpenStatus ? "text-green-400" : "text-red-400"} />
+            <span>{isOpenStatus ? "Open Now (until 4:30 PM)" : "Closed (Opens at 8:00 AM)"}</span>
+          </div>
+          <div className="hidden sm:flex items-center space-x-1.5">
+            <MapPin size={14} className="text-[#fc6b16]" />
+            <span>Vreed-en-Hoop Stelling</span>
+          </div>
+        </div>
+        <div className="flex items-center space-x-4">
+          <a href="tel:+5927114855" className="flex items-center space-x-1.5 hover:text-[#fc6b16] transition-colors">
+            <Phone size={14} className="text-[#fc6b16]" />
+            <span>(+592) 711-4855</span>
+          </a>
+          <a href="mailto:tts.hvacservices@gmail.com" className="hidden sm:flex items-center space-x-1.5 hover:text-[#fc6b16] transition-colors">
+            <Mail size={14} className="text-[#fc6b16]" />
+            <span>tts.hvacservices@gmail.com</span>
+          </a>
+        </div>
+      </div>
+
       {/* Header Navigation */}
       <header className="flex justify-between items-center px-4 sm:px-8 py-4 bg-white border-b border-slate-200 sticky top-0 z-50">
         <a href="#home" onClick={(e) => handleScroll(e, '#home')} className="flex items-center space-x-2 group">

@@ -5,6 +5,7 @@ import Products from './Products';
 import Gallery from './Gallery';
 import About from './About';
 import Contact from './Contact';
+import FAQ from './FAQ';
 
 export default function Home() {
   return (
@@ -142,6 +143,9 @@ export default function Home() {
       </div>
       <div id="about">
         <About />
+      </div>
+      <div id="faq">
+        <FAQ />
       </div>
       <div id="contact">
         <Contact />
